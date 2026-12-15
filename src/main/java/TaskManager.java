@@ -1,17 +1,66 @@
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 public class TaskManager {
     private final List<Task> tasks = new ArrayList<>();
-    public Task addTask(String title) { Task t = new Task(title); tasks.add(t); return t; }
-    public List<Task> getTasks() { return Collections.unmodifiableList(tasks); }
-    public long openTaskCount() { return tasks.stream().filter(t -> !t.isDone()).count(); }
+    private final RewardSystem rewards = new RewardSystem();
+    private final CalendarService calendar = new CalendarService();
+
+    public Task addTask(String title, String category, Priority priority, LocalDate dueDate) {
+        Task task = new Task(title, category, priority, dueDate);
+        tasks.add(task);
+        return task;
+    }
+
+    public void completeTask(Task task) {
+        if (task.isDone()) return;
+        task.markDone();
+        rewards.award(task);
+    }
+
+    public List<Task> openTasks() {
+        return tasks.stream().filter(t -> !t.isDone())
+                .sorted(Comparator.comparing(Task::getDueDate)).toList();
+    }
+
+    public List<Task> overdueTasks(LocalDate today) {
+        return tasks.stream().filter(t -> t.isOverdue(today)).toList();
+    }
+
+    public double completionRate() {
+        if (tasks.isEmpty()) return 0.0;
+        long done = tasks.stream().filter(Task::isDone).count();
+        return 100.0 * done / tasks.size();
+    }
+
+    public RewardSystem getRewards() { return rewards; }
+    public CalendarService getCalendar() { return calendar; }
+
     public static void main(String[] args) {
         TaskManager manager = new TaskManager();
-        manager.addTask("Learn Embedded Systems").markDone();
-        manager.addTask("Improve Python project");
-        manager.getTasks().forEach(System.out::println);
-        System.out.println("Open tasks: " + manager.openTaskCount());
+        LocalDate today = LocalDate.now();
+
+        Task embedded = manager.addTask("Learn Embedded Systems", "Study", Priority.HIGH, today.plusDays(2));
+        manager.addTask("Improve Python project", "Programming", Priority.MEDIUM, today.plusDays(4));
+        manager.addTask("Prepare job application", "Career", Priority.URGENT, today.plusDays(1));
+        manager.completeTask(embedded);
+
+        manager.getCalendar().addAppointment(new Appointment(
+                "University lecture", today.atTime(10, 0), today.atTime(12, 0), "FH Westkueste"));
+        manager.getCalendar().addAppointment(new Appointment(
+                "Job interview preparation", today.plusDays(1).atTime(15, 0),
+                today.plusDays(1).atTime(16, 0), "Online"));
+
+        System.out.println("Open tasks:");
+        manager.openTasks().forEach(System.out::println);
+        System.out.println("Completion rate: " + manager.completionRate() + "%");
+        System.out.println("Reward points: " + manager.getRewards().getPoints());
+        System.out.println("Level: " + manager.getRewards().getLevel()
+                + " | Badge: " + manager.getRewards().getBadge());
+        System.out.println("Upcoming appointments:");
+        manager.getCalendar().upcoming(5).forEach(System.out::println);
     }
 }

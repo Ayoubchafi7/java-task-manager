@@ -1,0 +1,17 @@
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+public class TaskManagerTest {
+    public static void main(String[] args) {
+        TaskManager manager = new TaskManager();
+        Task task = manager.addTask("Study Java", "Study", Priority.HIGH, LocalDate.now().plusDays(1));
+        manager.completeTask(task);
+        assert manager.getRewards().getPoints() == 20;
+        assert manager.completionRate() == 100.0;
+
+        manager.getCalendar().addAppointment(new Appointment(
+                "Lecture", LocalDateTime.now().plusDays(1), LocalDateTime.now().plusDays(1).plusHours(2), "Heide"));
+        assert manager.getCalendar().upcoming(1).size() == 1;
+        System.out.println("All tests passed.");
+    }
+}

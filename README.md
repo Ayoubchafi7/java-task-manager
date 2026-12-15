@@ -1,21 +1,46 @@
 # Java Task Manager
 
-A small object-oriented Java project for managing tasks:
-add tasks, mark them as done and count open tasks.
+A professional Java productivity application for managing tasks, appointments
+and rewards. The project demonstrates object-oriented design, validation,
+the Java Time API, streams and clean separation of responsibilities.
 
 ## Features
-- Clean OOP design with encapsulation and input validation
-- Immutable task list view, streams for counting open tasks
-- Standard Maven-style project layout
 
-## Usage
+- Tasks with title, category, priority and due date
+- Reward points for completed tasks, depending on priority
+- Levels and achievement badges based on points and completed tasks
+- Calendar appointments with start/end time, location and overlap detection
+- Open, overdue and upcoming views
+- Completion-rate statistics
+
+## Project structure
+
+```text
+src/main/java/
+  Task.java            Task model with priority and due date
+  Priority.java        Priority levels and reward points
+  Appointment.java     Calendar appointment model
+  CalendarService.java Appointment management and overlap checks
+  RewardSystem.java    Points, levels and badges
+  TaskManager.java     Application logic and demo
+src/test/java/
+  TaskManagerTest.java Simple executable tests
+```
+
+## Run
+
 ```bash
 javac -d out src/main/java/*.java
 java -cp out TaskManager
 ```
 
-## Skills shown
-Java, object-oriented programming, collections, streams
+## Test
+
+```bash
+javac -d out src/main/java/*.java src/test/java/*.java
+java -ea -cp out TaskManagerTest
+```
 
 ## Author
-Ayoub Chafi — Applied Artificial Intelligence, specialisation Embedded Systems
+
+Ayoub Chafi — Applied Artificial Intelligence, specialisation Embedded Systems.
