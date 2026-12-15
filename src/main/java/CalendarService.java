@@ -23,6 +23,8 @@ public class CalendarService {
                 .toList();
     }
 
+    public List<Appointment> getAppointments() { return List.copyOf(appointments); }
+
     public List<Appointment> upcoming(int limit) {
         return appointments.stream().limit(limit).toList();
     }

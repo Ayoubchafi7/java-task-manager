@@ -12,6 +12,8 @@ the Java Time API, streams and clean separation of responsibilities.
 - Calendar appointments with start/end time, location and overlap detection
 - Open, overdue and upcoming views
 - Completion-rate statistics
+- Reminders for appointments starting soon or tomorrow
+- Reminders for tasks due today, due tomorrow or overdue
 
 ## Project structure
 
@@ -22,6 +24,7 @@ src/main/java/
   Appointment.java     Calendar appointment model
   CalendarService.java Appointment management and overlap checks
   RewardSystem.java    Points, levels and badges
+  ReminderService.java Soon, tomorrow and overdue reminders
   TaskManager.java     Application logic and demo
 src/test/java/
   TaskManagerTest.java Simple executable tests

@@ -12,6 +12,9 @@ public class TaskManagerTest {
         manager.getCalendar().addAppointment(new Appointment(
                 "Lecture", LocalDateTime.now().plusDays(1), LocalDateTime.now().plusDays(1).plusHours(2), "Heide"));
         assert manager.getCalendar().upcoming(1).size() == 1;
+        manager.addTask("Tomorrow task", "Study", Priority.MEDIUM, LocalDate.now().plusDays(1));
+        assert manager.reminders(LocalDateTime.now(), java.time.Duration.ofHours(2)).stream()
+                .anyMatch(r -> r.contains("Due tomorrow"));
         System.out.println("All tests passed.");
     }
 }

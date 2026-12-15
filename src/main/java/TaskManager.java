@@ -1,3 +1,4 @@
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -36,6 +37,12 @@ public class TaskManager {
         return 100.0 * done / tasks.size();
     }
 
+    public List<Task> getTasks() { return List.copyOf(tasks); }
+
+    public List<String> reminders(LocalDateTime now, Duration soonWindow) {
+        return new ReminderService().remindersFor(tasks, calendar.getAppointments(), now, soonWindow);
+    }
+
     public RewardSystem getRewards() { return rewards; }
     public CalendarService getCalendar() { return calendar; }
 
@@ -60,6 +67,9 @@ public class TaskManager {
         System.out.println("Reward points: " + manager.getRewards().getPoints());
         System.out.println("Level: " + manager.getRewards().getLevel()
                 + " | Badge: " + manager.getRewards().getBadge());
+        System.out.println("Reminders:");
+        manager.reminders(LocalDateTime.now(), Duration.ofHours(2))
+                .forEach(r -> System.out.println("Reminder: " + r));
         System.out.println("Upcoming appointments:");
         manager.getCalendar().upcoming(5).forEach(System.out::println);
     }
