@@ -54,3 +54,17 @@ java -ea -cp out TaskManagerTest
 ## Author
 
 Ayoub Chafi — Applied Artificial Intelligence, specialisation Embedded Systems.
+
+## Architecture
+
+```text
+TaskManager -> CalendarService / RewardSystem / ReminderService
+            -> TaskRepository (atomic CSV persistence)
+```
+
+## Build and test
+
+```bash
+javac -d out src/main/java/*.java src/test/java/*.java
+java -ea -cp out TaskManagerTest
+```
