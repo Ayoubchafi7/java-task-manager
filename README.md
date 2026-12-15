@@ -18,6 +18,7 @@ the Java Time API, streams and clean separation of responsibilities.
 - Search by keyword, filter by priority, statistics per category
 - Recurring tasks (daily, weekly, monthly)
 - Weekly report with progress, rewards and categories
+- Automatic priority sorting and full report export
 
 ## Project structure
 

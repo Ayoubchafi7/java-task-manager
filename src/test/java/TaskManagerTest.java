@@ -17,6 +17,12 @@ public class TaskManagerTest {
                 .anyMatch(r -> r.contains("Due tomorrow"));
         assert manager.search("java").size() == 1;
         assert manager.tasksPerCategory().get("Study") == 2L;
+        manager.addRecurringTask("Daily review", "Study", Priority.LOW,
+                LocalDate.now(), Recurrence.DAILY, 3);
+        assert manager.search("Daily review").size() == 3;
+        assert manager.sortedByPriority().get(0).getPriority() == Priority.MEDIUM;
+        assert manager.weeklyReport(LocalDate.now()).contains("Weekly report");
+        assert manager.exportReport(LocalDate.now()).contains("Open tasks by priority");
         System.out.println("All tests passed.");
     }
 }

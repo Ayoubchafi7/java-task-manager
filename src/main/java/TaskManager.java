@@ -92,6 +92,22 @@ public class TaskManager {
                 + "Per category: " + tasksPerCategory();
     }
 
+    public List<Task> sortedByPriority() {
+        return openTasks().stream()
+                .sorted(Comparator.comparing(Task::getPriority).reversed()
+                        .thenComparing(Task::getDueDate))
+                .toList();
+    }
+
+    public String exportReport(LocalDate today) {
+        StringBuilder report = new StringBuilder(weeklyReport(today));
+        report.append("\n\nOpen tasks by priority:\n");
+        sortedByPriority().forEach(t -> report.append("- ").append(t).append("\n"));
+        report.append("\nUpcoming appointments:\n");
+        calendar.upcoming(10).forEach(a -> report.append("- ").append(a).append("\n"));
+        return report.toString();
+    }
+
     public RewardSystem getRewards() { return rewards; }
     public CalendarService getCalendar() { return calendar; }
 
