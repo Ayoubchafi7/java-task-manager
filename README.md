@@ -16,6 +16,8 @@ the Java Time API, streams and clean separation of responsibilities.
 - Reminders for tasks due today, due tomorrow or overdue
 - CSV persistence: save and load tasks with `TaskRepository`
 - Search by keyword, filter by priority, statistics per category
+- Recurring tasks (daily, weekly, monthly)
+- Weekly report with progress, rewards and categories
 
 ## Project structure
 
@@ -28,6 +30,7 @@ src/main/java/
   RewardSystem.java    Points, levels and badges
   ReminderService.java Soon, tomorrow and overdue reminders
   TaskRepository.java  CSV save/load persistence
+  Recurrence.java      Daily, weekly and monthly repetition
   TaskManager.java     Application logic and demo
 src/test/java/
   TaskManagerTest.java Simple executable tests

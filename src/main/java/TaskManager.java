@@ -67,6 +67,31 @@ public class TaskManager {
                 .toList();
     }
 
+    public Task addRecurringTask(String title, String category, Priority priority,
+                                 LocalDate firstDue, Recurrence recurrence, int occurrences) {
+        Task first = null;
+        LocalDate due = firstDue;
+        for (int i = 0; i < occurrences; i++) {
+            Task task = addTask(title, category, priority, due);
+            if (first == null) first = task;
+            due = recurrence.nextDate(due);
+        }
+        return first;
+    }
+
+    public String weeklyReport(LocalDate today) {
+        long done = tasks.stream().filter(Task::isDone).count();
+        return "Weekly report\n"
+                + "Tasks total: " + tasks.size() + "\n"
+                + "Completed: " + done + " (" + completionRate() + "%)\n"
+                + "Open: " + openTasks().size() + "\n"
+                + "Overdue: " + overdueTasks(today).size() + "\n"
+                + "Reward points: " + rewards.getPoints()
+                + " | Level: " + rewards.getLevel()
+                + " | Badge: " + rewards.getBadge() + "\n"
+                + "Per category: " + tasksPerCategory();
+    }
+
     public RewardSystem getRewards() { return rewards; }
     public CalendarService getCalendar() { return calendar; }
 
