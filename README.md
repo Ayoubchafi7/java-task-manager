@@ -14,6 +14,8 @@ the Java Time API, streams and clean separation of responsibilities.
 - Completion-rate statistics
 - Reminders for appointments starting soon or tomorrow
 - Reminders for tasks due today, due tomorrow or overdue
+- CSV persistence: save and load tasks with `TaskRepository`
+- Search by keyword, filter by priority, statistics per category
 
 ## Project structure
 
@@ -25,6 +27,7 @@ src/main/java/
   CalendarService.java Appointment management and overlap checks
   RewardSystem.java    Points, levels and badges
   ReminderService.java Soon, tomorrow and overdue reminders
+  TaskRepository.java  CSV save/load persistence
   TaskManager.java     Application logic and demo
 src/test/java/
   TaskManagerTest.java Simple executable tests

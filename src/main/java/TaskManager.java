@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 public class TaskManager {
     private final List<Task> tasks = new ArrayList<>();
@@ -41,6 +43,28 @@ public class TaskManager {
 
     public List<String> reminders(LocalDateTime now, Duration soonWindow) {
         return new ReminderService().remindersFor(tasks, calendar.getAppointments(), now, soonWindow);
+    }
+
+    public List<Task> search(String keyword) {
+        String needle = keyword.toLowerCase();
+        return tasks.stream()
+                .filter(t -> t.getTitle().toLowerCase().contains(needle)
+                        || t.getCategory().toLowerCase().contains(needle))
+                .toList();
+    }
+
+    public List<Task> tasksByPriority(Priority priority) {
+        return tasks.stream().filter(t -> t.getPriority() == priority).toList();
+    }
+
+    public Map<String, Long> tasksPerCategory() {
+        return tasks.stream().collect(Collectors.groupingBy(Task::getCategory, Collectors.counting()));
+    }
+
+    public List<Task> dueWithinDays(int days, LocalDate today) {
+        return openTasks().stream()
+                .filter(t -> !t.getDueDate().isAfter(today.plusDays(days)))
+                .toList();
     }
 
     public RewardSystem getRewards() { return rewards; }

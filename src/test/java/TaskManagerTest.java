@@ -15,6 +15,8 @@ public class TaskManagerTest {
         manager.addTask("Tomorrow task", "Study", Priority.MEDIUM, LocalDate.now().plusDays(1));
         assert manager.reminders(LocalDateTime.now(), java.time.Duration.ofHours(2)).stream()
                 .anyMatch(r -> r.contains("Due tomorrow"));
+        assert manager.search("java").size() == 1;
+        assert manager.tasksPerCategory().get("Study") == 2L;
         System.out.println("All tests passed.");
     }
 }
