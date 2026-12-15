@@ -23,6 +23,15 @@ public class TaskManagerTest {
         assert manager.sortedByPriority().get(0).getPriority() == Priority.MEDIUM;
         assert manager.weeklyReport(LocalDate.now()).contains("Weekly report");
         assert manager.exportReport(LocalDate.now()).contains("Open tasks by priority");
+        try {
+            java.nio.file.Path tmp = java.nio.file.Files.createTempFile("tasks", ".csv");
+            TaskRepository repo = new TaskRepository();
+            repo.save(java.util.List.of(new Task("A, B", "Study", Priority.HIGH, LocalDate.now())), tmp);
+            assert repo.load(tmp).get(0).getTitle().equals("A, B");
+            assert manager.getCalendar().upcoming(5, LocalDateTime.now().plusDays(10)).isEmpty();
+        } catch (java.io.IOException e) {
+            throw new AssertionError(e);
+        }
         System.out.println("All tests passed.");
     }
 }
