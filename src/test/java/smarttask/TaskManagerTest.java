@@ -1,0 +1,67 @@
+package smarttask;
+import org.junit.jupiter.api.*; import org.junit.jupiter.api.io.TempDir;
+import smarttask.exception.*; import smarttask.model.*; import smarttask.repository.*; import smarttask.service.*;
+import java.nio.file.*; import java.time.*; import java.util.*;
+import static org.junit.jupiter.api.Assertions.*;
+class TaskManagerTest{
+ static final LocalDate TODAY=LocalDate.of(2026,12,19);
+ static final Clock CLOCK=Clock.fixed(TODAY.atStartOfDay(ZoneId.of("Europe/Berlin")).toInstant(),ZoneId.of("Europe/Berlin"));
+ TaskManager manager(){return new TaskManager(new InMemoryTaskRepository(),new RewardSystem(),new ReminderService(List.of(new ConsoleReminder(),new DeadlineReminder()),CLOCK),new CalendarService(CLOCK),CLOCK);}
+ @Test void oldBehaviourStillWorks(){
+  TaskManager m=manager();Task task=m.addTask("Study Java","Study",Priority.HIGH,TODAY.plusDays(1));m.completeTask(task);
+  assertEquals(20,m.getRewards().getPoints());assertEquals(100.0,m.completionRate());
+  m.getCalendar().addAppointment(new Appointment("Lecture",TODAY.plusDays(1).atTime(10,0),TODAY.plusDays(1).atTime(12,0),"Heide"));
+  assertEquals(1,m.getCalendar().upcoming(1).size());
+  m.addTask("Tomorrow task","Study",Priority.MEDIUM,TODAY.plusDays(1));
+  assertTrue(m.reminders(TODAY.atTime(9,0),Duration.ofHours(2)).stream().anyMatch(r->r.contains("Due tomorrow")));
+  assertEquals(1,m.search("java").size());assertEquals(2L,m.tasksPerCategory().get("Study"));
+  m.addRecurringTask("Daily review","Study",Priority.LOW,TODAY,Recurrence.DAILY,3);
+  assertEquals(3,m.search("Daily review").size());
+  assertEquals(Priority.MEDIUM,m.sortedByPriority().get(0).getPriority());
+  assertTrue(m.weeklyReport(TODAY).contains("Weekly report"));
+  assertTrue(m.exportReport(TODAY).contains("Open tasks by priority"));
+ }
+ @Test void validationAndDoubleComplete(){
+  assertThrows(InvalidTaskException.class,()->new Task(" ","Study",Priority.HIGH,TODAY));
+  assertThrows(InvalidTaskException.class,()->new Task("X","Study",null,TODAY));
+  TaskManager m=manager();Task t=m.addTask("X","Study",Priority.HIGH,TODAY);m.completeTask(t);
+  assertThrows(TaskAlreadyCompletedException.class,()->m.completeTask(t));
+  assertEquals(20,m.getRewards().getPoints());
+ }
+ @Test void appointmentValidationAndConflict(){
+  assertThrows(InvalidTaskException.class,()->new Appointment("X",TODAY.atTime(12,0),TODAY.atTime(10,0),""));
+  CalendarService c=new CalendarService(CLOCK);
+  c.addAppointment(new Appointment("A",TODAY.atTime(10,0),TODAY.atTime(12,0),""));
+  assertThrows(AppointmentConflictException.class,()->c.addAppointment(new Appointment("B",TODAY.atTime(11,0),TODAY.atTime(13,0),"")));
+ }
+ @Test void repositoryAndCsv(@TempDir Path dir)throws Exception{
+  Path file=dir.resolve("tasks.csv");CsvTaskRepository repo=new CsvTaskRepository(file);
+  Task a=new Task("A, B","Study",Priority.HIGH,TODAY);repo.save(a);
+  assertEquals("A, B",new CsvTaskRepository(file).findById(a.getId()).orElseThrow().getTitle());
+  assertTrue(repo.findById(UUID.randomUUID()).isEmpty());
+  Files.writeString(file,"id,title,category,priority,dueDate,createdDate,estimatedMinutes,actualMinutes,done,completedDate\nbad,line\n");
+  assertThrows(DataStorageException.class,()->new CsvTaskRepository(file));
+ }
+ @Test void integrationCsvManager(@TempDir Path dir){
+  CsvTaskRepository repo=new CsvTaskRepository(dir.resolve("t.csv"));
+  TaskManager m=new TaskManager(repo,new RewardSystem(),new ReminderService(List.of(),CLOCK),new CalendarService(CLOCK),CLOCK);
+  Task t=m.addTask("Persist","Study",Priority.LOW,TODAY);m.completeTask(t);
+  assertTrue(new CsvTaskRepository(dir.resolve("t.csv")).findById(t.getId()).orElseThrow().isDone());
+ }
+ @Test void monthlyRecurrenceClamps(){
+  TaskManager m=manager();m.addRecurringTask("Rent","Home",Priority.HIGH,LocalDate.of(2026,1,31),Recurrence.MONTHLY,3);
+  List<LocalDate> dates=m.getTasks().stream().map(Task::getDueDate).sorted().toList();
+  assertEquals(List.of(LocalDate.of(2026,1,31),LocalDate.of(2026,2,28),LocalDate.of(2026,3,31)),dates);
+ }
+ @Test void streaks(){
+  var s=new StreakTracker().calculate(List.of(TODAY.minusDays(2),TODAY.minusDays(1),TODAY,TODAY.minusDays(10)),TODAY);
+  assertEquals(3,s.current());assertEquals(3,s.longest());
+  assertEquals(0,new StreakTracker().calculate(List.of(),TODAY).current());
+ }
+ @Test void events(){
+  TaskManager m=manager();List<String> seen=new ArrayList<>();
+  m.addListener(e->{switch(e){case smarttask.event.TaskEvent.TaskCreated c->seen.add("created");case smarttask.event.TaskEvent.TaskCompleted c->seen.add("completed");case smarttask.event.TaskEvent.TaskDeleted c->seen.add("deleted");case smarttask.event.TaskEvent.TaskOverdue c->seen.add("overdue");}});
+  Task t=m.addTask("X","S",Priority.LOW,TODAY.minusDays(1));m.checkOverdue();m.completeTask(t);m.deleteTask(t.getId());
+  assertEquals(List.of("created","overdue","completed","deleted"),seen);
+ }
+}
