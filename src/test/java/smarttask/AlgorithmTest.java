@@ -152,4 +152,47 @@ class AlgorithmTest {
     assertEquals(1.0, model.rSquared(), 1e-9);
     assertTrue(new DurationPredictor().fit(points.subList(0, 4)).isEmpty());
   }
+
+  @Test
+  void algorithmEdgeCases() {
+    // Touching appointments (end == next start) do not conflict.
+    Appointment a =
+        new Appointment(
+            "A", LocalDateTime.of(2026, 1, 1, 10, 0), LocalDateTime.of(2026, 1, 1, 11, 0), "");
+    Appointment b =
+        new Appointment(
+            "B", LocalDateTime.of(2026, 1, 1, 11, 0), LocalDateTime.of(2026, 1, 1, 12, 0), "");
+    assertTrue(new ConflictDetector().findConflicts(List.of(a, b)).isEmpty());
+    // A fully booked window has no free slot.
+    assertTrue(
+        new FreeSlotFinder()
+            .findFreeSlots(
+                List.of(a),
+                new TimeSlot(
+                    LocalDateTime.of(2026, 1, 1, 10, 0), LocalDateTime.of(2026, 1, 1, 11, 0)),
+                Duration.ZERO)
+            .isEmpty());
+    // Zero capacity and a task longer than the day both plan nothing.
+    Task longTask = task("Long", 600, Priority.HIGH);
+    DayPlanner planner = new DayPlanner();
+    assertTrue(planner.plan(List.of(longTask), Map.of(longTask.getId(), 10), 0).tasks().isEmpty());
+    assertTrue(
+        planner.plan(List.of(longTask), Map.of(longTask.getId(), 10), 60).tasks().isEmpty());
+    assertTrue(planner.plan(List.of(), Map.of(), 240).tasks().isEmpty());
+    // topK with k <= 0 and an empty graph are safe.
+    RuleBasedScorer scorer = new RuleBasedScorer();
+    assertTrue(scorer.topK(List.of(longTask), 0, LocalDate.of(2026, 12, 19), new DependencyGraph()).isEmpty());
+    assertTrue(new DependencyGraph().topologicalOrder().isEmpty());
+    // Constant estimates: slope 0, prediction is the mean, no division by zero.
+    List<DurationPredictor.Point> flat =
+        List.of(
+            new DurationPredictor.Point(30, 40),
+            new DurationPredictor.Point(30, 50),
+            new DurationPredictor.Point(30, 60),
+            new DurationPredictor.Point(30, 50),
+            new DurationPredictor.Point(30, 50));
+    var model = new DurationPredictor().fit(flat).orElseThrow();
+    assertEquals(0.0, model.slope(), 1e-9);
+    assertEquals(50.0, model.predict(30), 1e-9);
+  }
 }

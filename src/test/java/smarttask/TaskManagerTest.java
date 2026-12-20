@@ -186,4 +186,34 @@ class TaskManagerTest {
     m.deleteTask(t.getId());
     assertEquals(List.of("created", "overdue", "completed", "deleted"), seen);
   }
+
+  @Test
+  void managerEdgeCases() {
+    TaskManager m = manager();
+    // Empty manager: no tasks, completion rate is defined, search finds nothing.
+    assertTrue(m.getTasks().isEmpty());
+    assertEquals(0.0, m.completionRate());
+    assertTrue(m.search("anything").isEmpty());
+    assertTrue(m.search("").isEmpty());
+    // Zero-length appointment and zero/negative estimate are rejected.
+    assertThrows(
+        InvalidTaskException.class,
+        () -> new Appointment("X", TODAY.atTime(10, 0), TODAY.atTime(10, 0), ""));
+    assertThrows(
+        InvalidTaskException.class,
+        () ->
+            new Task(
+                "X",
+                "Study",
+                Priority.HIGH,
+                TODAY,
+                TODAY,
+                java.time.Duration.ZERO));
+    // Back-to-back appointments in the calendar do not conflict.
+    CalendarService c = new CalendarService(CLOCK);
+    c.addAppointment(new Appointment("A", TODAY.atTime(10, 0), TODAY.atTime(11, 0), ""));
+    c.addAppointment(new Appointment("B", TODAY.atTime(11, 0), TODAY.atTime(12, 0), ""));
+    assertEquals(2, c.upcoming(7).size());
+    assertThrows(IllegalArgumentException.class, () -> c.upcoming(-1));
+  }
 }
