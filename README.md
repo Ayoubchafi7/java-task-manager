@@ -1,9 +1,24 @@
 # SmartTask Manager
 
-A clean object-oriented Java 21 project for tasks, calendar appointments,
-rewards and planning algorithms. It demonstrates encapsulation,
-interfaces, polymorphism, generics, sealed events, dependency injection
-and hand-written algorithms with tests.
+Object-oriented Java 21 task and calendar application with planning
+algorithms and tests.
+
+**In 30 seconds:** problem — tasks have dependencies and appointments
+can clash, so a simple list is not enough. Result — dependency graph
+with cycle detection, sweep-line conflict detection, knapsack day
+planner, events and CSV persistence, checked against naive reference
+implementations in tests. Start — `mvn -B verify`, then
+`java -cp target/classes smarttask.Main`.
+
+```text
+model -> service -> repository        algorithm: graph, calendar, planning
+event: sealed TaskEvent records       factory: recurring tasks
+```
+
+**Design decision:** `Task` and `Appointment` have no common start/end
+base class, because a task has a due date and an appointment has an
+interval. They only share the small `TitledItem` view, which keeps the
+Liskov substitution principle intact (details under Architecture).
 
 ## Features
 
@@ -77,8 +92,9 @@ mvn -B verify
 java -cp target/classes smarttask.Main
 ```
 
-**15 tests, all passing. Line coverage 81.21 %, branch coverage
-63.04 %** (JaCoCo). CI runs `mvn -B verify` on GitHub on every push.
+**18 tests, all passing**, including edge cases (touching appointments,
+zero capacity, empty inputs). CI runs `mvn -B verify` on GitHub on
+every push; JaCoCo coverage is generated during that build.
 
 ## What I learned
 
