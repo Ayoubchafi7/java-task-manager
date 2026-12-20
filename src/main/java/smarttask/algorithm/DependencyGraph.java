@@ -19,6 +19,16 @@ public class DependencyGraph {
   private final Map<UUID, Set<UUID>> edges = new LinkedHashMap<>();
   private final Map<UUID, Set<UUID>> prerequisites = new LinkedHashMap<>();
 
+  /** Returns an independent copy, so callers cannot change this graph. */
+  public DependencyGraph copy() {
+    DependencyGraph copy = new DependencyGraph();
+    edges.keySet().forEach(copy::addNode);
+    edges.forEach(
+        (prerequisite, dependents) ->
+            dependents.forEach(dependent -> copy.addDependency(prerequisite, dependent)));
+    return copy;
+  }
+
   public void addNode(UUID id) {
     edges.putIfAbsent(id, new LinkedHashSet<>());
     prerequisites.putIfAbsent(id, new LinkedHashSet<>());

@@ -142,6 +142,21 @@ class TaskManagerTest {
   }
 
   @Test
+  void smallInputErrorsAreHandled() {
+    TaskManager m = manager();
+    Task a = m.addTask("A", "Study", Priority.HIGH, TODAY);
+    Task b = m.addTask("B", "Study", Priority.HIGH, TODAY);
+    m.addDependency(a.getId(), b.getId());
+    // Changing the returned graph must not change the manager's graph.
+    m.getGraph().addDependency(b.getId(), a.getId());
+    assertTrue(m.getGraph().prerequisitesOf(a.getId()).isEmpty());
+    assertThrows(InvalidTaskException.class, () -> m.search(null));
+    assertThrows(
+        InvalidTaskException.class,
+        () -> m.addRecurringTask("X", "Study", Priority.LOW, TODAY, Recurrence.DAILY, 0));
+  }
+
+  @Test
   void streaks() {
     var s =
         new StreakTracker()

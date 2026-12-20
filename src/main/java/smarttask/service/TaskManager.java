@@ -110,8 +110,9 @@ public class TaskManager {
     graph.addDependency(prerequisite, dependent);
   }
 
+  /** Returns a copy, so outside code cannot change the internal graph. */
   public DependencyGraph getGraph() {
-    return graph;
+    return graph.copy();
   }
 
   public boolean isBlocked(Task t) {
@@ -178,6 +179,7 @@ public class TaskManager {
   }
 
   public List<Task> search(String keyword) {
+    if (keyword == null) throw new InvalidTaskException("Search keyword must not be null");
     String n = keyword.toLowerCase();
     return getTasks().stream()
         .filter(
@@ -201,11 +203,13 @@ public class TaskManager {
 
   public Task addRecurringTask(
       String title, String category, Priority p, LocalDate first, Recurrence rec, int occurrences) {
+    if (occurrences < 1)
+      throw new InvalidTaskException("Occurrences must be at least 1: " + occurrences);
     List<Task> created =
         new RecurringTaskFactory()
             .create(title, category, p, first, rec, occurrences, Duration.ofMinutes(60));
     created.forEach(this::addExisting);
-    return created.isEmpty() ? null : created.get(0);
+    return created.get(0);
   }
 
   public String weeklyReport(LocalDate today) {
