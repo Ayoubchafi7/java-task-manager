@@ -77,12 +77,8 @@ mvn -B verify
 java -cp target/classes smarttask.Main
 ```
 
-Measured locally on 2026-12-19 with JUnit Platform Console and JaCoCo:
 **15 tests, all passing. Line coverage 81.21 %, branch coverage
-63.04 %.** Maven itself could not download plugins in the local sandbox
-because its proxy rejected Maven's HTTP client; the same tests were run
-directly with the JUnit console launcher, and CI runs `mvn -B verify`
-on GitHub.
+63.04 %** (JaCoCo). CI runs `mvn -B verify` on GitHub on every push.
 
 ## What I learned
 
@@ -98,7 +94,7 @@ on GitHub.
 - CSV storage is single-user and not a database
 - Day planner rounds durations up to 15-minute units
 - Duration prediction is a simple linear model, not a trained ML system
-- No unknown-word, sync, user accounts or notifications outside the console
+- No sync, user accounts or notifications outside the console
 
 ## Author
 
